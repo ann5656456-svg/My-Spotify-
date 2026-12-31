@@ -200,7 +200,7 @@
         <span>天天動聽 Pro</span>
       </div>
       <div class="head-actions">
-        <button class="add-btn" id="pickFileBtn">＋ 匯入 MP3</button>
+        <button class="add-btn" id="pickFileBtn">＋ 匯入音檔</button>
       </div>
     </header>
 
@@ -213,7 +213,7 @@
         </div>
         <div class="track-info">
           <div class="track-title" id="nowTitle">尚未選擇歌曲</div>
-          <div class="track-sub" id="nowSub">匯入的 MP3 會永久保存在此手機</div>
+          <div class="track-sub" id="nowSub">支援 MP3 / M4A / WAV / FLAC 永久留檔</div>
         </div>
         <div class="progress-wrap">
           <span id="curTime">0:00</span>
@@ -237,7 +237,8 @@
     </main>
   </div>
 
-  <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+  <!-- 移除 accept="audio/*" 避免 iOS Safari 把純音檔反灰 -->
+  <input type="file" id="fileInput" multiple hidden />
   <audio id="audio" playsinline></audio>
 
   <!-- Create Playlist Modal -->
@@ -265,7 +266,7 @@
   </div>
 
   <script>
-    // ---------- IndexedDB for Persistent MP3 Storage ----------
+    // ---------- IndexedDB for Persistent Audio Storage ----------
     const DB_NAME = "TTPodProDB";
     const STORE_SONGS = "songs";
     let db = null;
@@ -309,8 +310,23 @@
       });
     }
 
+    // 依副檔名推測正確的音訊 MIME Type，解決 iOS 空白 type 播不出聲音的問題
+    function guessMimeType(filename, fallbackType) {
+      if (fallbackType && fallbackType.startsWith("audio/")) return fallbackType;
+      const ext = (filename || "").split(".").pop().toLowerCase();
+      const map = {
+        mp3: "audio/mpeg",
+        m4a: "audio/mp4",
+        aac: "audio/aac",
+        wav: "audio/wav",
+        flac: "audio/flac",
+        ogg: "audio/ogg",
+        mp4: "audio/mp4"
+      };
+      return map[ext] || "audio/mpeg";
+    }
+
     // ---------- App State ----------
-    // playModes: 'loop' (列表循環), 'single' (單曲循環), 'shuffle' (隨機播放)
     const MODES = [
       { id: "loop", label: "🔁 列表" },
       { id: "single", label: "🔂 單曲" },
@@ -319,7 +335,6 @@
     let modeIdx = Number(localStorage.getItem("ttpod_mode") || 0);
 
     let playlists = JSON.parse(localStorage.getItem("ttpod_playlists") || "[]");
-    // playlists: [{ id, name, songIds: [] }]
     let activePlId = "all";
     let allSongs = [];
     let currentSongId = null;
@@ -376,11 +391,22 @@
       if (!song) return;
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
       currentSongId = song.id;
-      currentObjectUrl = URL.createObjectURL(song.blob);
+
+      const mime = song.mime || guessMimeType(song.fileName || song.title, song.blob?.type);
+      const audioBlob = song.blob?.type && song.blob.type.startsWith("audio/")
+        ? song.blob
+        : new Blob([song.blob], { type: mime });
+
+      currentObjectUrl = URL.createObjectURL(audioBlob);
       audio.src = currentObjectUrl;
-      audio.play().catch(() => {});
+      audio.load();
+      audio.play().then(() => {
+        nowSub.textContent = "本地留檔 · 可離線播放";
+      }).catch(() => {
+        nowSub.textContent = "請再點一次播放鍵，或確認音檔格式";
+      });
+
       nowTitle.textContent = song.title;
-      nowSub.textContent = "本地留檔 · 可離線播放";
       discEmoji.textContent = song.emoji || "🎶";
       updateMediaSession(song);
       renderList();
@@ -444,7 +470,7 @@
 
       playlistEl.innerHTML = "";
       if (!q.length) {
-        playlistEl.innerHTML = `<div class="empty">${pl ? "這個歌單還是空的，到「全部」點歌曲右邊的 ➕ 加進來吧！" : "還沒有歌曲，點右上角「＋ 匯入 MP3」<br/>匯入後會永久留在手機裡，離線也能聽！"}</div>`;
+        playlistEl.innerHTML = `<div class="empty">${pl ? "這個歌單還是空的，到「全部」點歌曲右邊的 ➕ 加進來吧！" : "還沒有歌曲，點右上角「＋ 匯入音檔」<br/>匯入後會永久留在手機裡，離線也能聽！"}</div>`;
         return;
       }
 
@@ -493,7 +519,7 @@
               audio.pause();
               currentSongId = null;
               nowTitle.textContent = "尚未選擇歌曲";
-              nowSub.textContent = "匯入的 MP3 會永久保存在此手機";
+              nowSub.textContent = "支援 MP3 / M4A / WAV / FLAC 永久留檔";
             }
           } else {
             const p = playlists.find(x => x.id === activePlId);
@@ -555,11 +581,14 @@
     fileInput.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
+        const mime = guessMimeType(file.name, file.type);
         const song = {
           id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           title: file.name.replace(/\.[^.]+$/, ""),
+          fileName: file.name,
+          mime,
           emoji: "🎶",
-          blob: file
+          blob: new Blob([file], { type: mime })
         };
         await dbAddSong(song);
         allSongs.push(song);
