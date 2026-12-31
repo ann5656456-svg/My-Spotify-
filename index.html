@@ -5,25 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MySpotify" />
-  <title>MySpotify 專屬音樂盒</title>
+  <meta name="apple-mobile-web-app-title" content="TTPod" />
+  <title>天天動聽 TTPod Mini</title>
   <style>
     :root {
-      --bg: #121212;
-      --surface: #181818;
-      --surface-hover: #282828;
-      --green: #1DB954;
-      --green-hover: #1ed760;
-      --text: #ffffff;
-      --muted: #b3b3b3;
-      --border: #2a2a2a;
+      --bg1: #0b1021;
+      --bg2: #141c38;
+      --surface: rgba(255, 255, 255, 0.08);
+      --surface-active: rgba(56, 189, 248, 0.18);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
-      background: var(--bg);
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 60%, #090d1a 100%);
       color: var(--text);
       overflow: hidden;
     }
@@ -38,7 +39,7 @@
     }
 
     header {
-      padding: 16px 18px 12px;
+      padding: 14px 18px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -48,69 +49,182 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: 0.5px;
     }
-    .dot {
-      width: 12px; height: 12px;
+    .brand-badge {
+      width: 24px; height: 24px;
       border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid; place-items: center;
+      font-size: 13px;
+      box-shadow: 0 0 12px var(--accent-glow);
     }
     .add-btn {
-      background: var(--green);
-      color: #000;
-      border: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .add-btn:active { background: var(--green-hover); transform: scale(0.96); }
 
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px 28px;
+      padding: 14px 18px 24px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    /* Player Box */
-    .player-wrap {
-      background: var(--surface);
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+    /* Classic TTPod Disc Area */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 6px;
     }
-    .player-label {
-      padding: 10px 14px;
+    .disc-ring {
+      width: 176px; height: 176px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1e293b 0%, #0f172a 65%, #020617 100%);
+      border: 3px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.18), inset 0 0 18px rgba(0,0,0,0.8);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: box-shadow 0.3s;
+    }
+    .disc-ring.playing {
+      animation: spin 12s linear infinite;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.38), inset 0 0 18px rgba(0,0,0,0.8);
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .disc-center {
+      width: 78px; height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      border: 3px solid #0b1021;
+    }
+
+    .track-info {
+      text-align: center;
+      margin-top: 12px;
+    }
+    .track-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .track-sub {
       font-size: 12px;
       color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Animated Equalizer Bars */
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 18px;
+      margin-top: 10px;
+    }
+    .eq span {
+      width: 4px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: height 0.2s;
+    }
+    .eq.playing span {
+      animation: bounce 0.8s ease-in-out infinite alternate;
+    }
+    .eq.playing span:nth-child(2) { animation-delay: 0.15s; }
+    .eq.playing span:nth-child(3) { animation-delay: 0.3s; }
+    .eq.playing span:nth-child(4) { animation-delay: 0.1s; }
+    .eq.playing span:nth-child(5) { animation-delay: 0.25s; }
+    @keyframes bounce {
+      0% { height: 4px; opacity: 0.5; }
+      100% { height: 18px; opacity: 1; }
+    }
+
+    /* Hidden/Compact Video Frame */
+    .yt-box {
+      width: 100%;
+      height: 140px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      display: none;
+    }
+    .yt-box.show { display: block; }
+    .yt-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Classic Controls */
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+      margin: 2px 0;
+    }
+    .ctrl-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      display: grid; place-items: center;
+      cursor: pointer;
+    }
+    .ctrl-btn:active { transform: scale(0.92); }
+    .ctrl-play {
+      width: 62px; height: 62px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      color: #fff;
+      font-size: 24px;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    /* Playlist */
+    .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .player-label strong { color: var(--text); font-size: 13px; }
-    iframe {
-      width: 100%;
-      height: 352px;
-      border: none;
-      display: block;
-      background: #181818;
-    }
-
-    /* Playlist List */
-    .section-title {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      margin: 2px 2px -6px;
+      margin-top: 4px;
     }
+    .toggle-video {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
     .list {
       display: flex;
       flex-direction: column;
@@ -120,37 +234,34 @@
       background: var(--surface);
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       cursor: pointer;
-      transition: background 0.15s;
     }
-    .item:active, .item:hover { background: var(--surface-hover); }
     .item.active {
-      border-color: var(--green);
-      background: rgba(29, 185, 84, 0.1);
+      background: var(--surface-active);
+      border-color: rgba(56, 189, 248, 0.5);
     }
     .item-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
     .item-ico {
-      width: 40px; height: 40px;
+      width: 36px; height: 36px;
       border-radius: 10px;
-      background: #282828;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
+      background: rgba(255,255,255,0.08);
+      display: grid; place-items: center;
+      font-size: 18px;
       flex-shrink: 0;
     }
     .item-title {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -164,103 +275,93 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 16px;
-      padding: 6px 8px;
+      font-size: 15px;
+      padding: 4px 6px;
       cursor: pointer;
-      flex-shrink: 0;
     }
-    .del-btn:hover { color: #ef4444; }
 
     /* Modal */
     .modal-bg {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: rgba(0,0,0,0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 50;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 360px;
-      background: #222;
-      border: 1px solid #333;
-      border-radius: 20px;
-      padding: 20px;
+      width: 100%; max-width: 350px;
+      background: #141c38;
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px;
     }
-    .modal h3 { margin: 0 0 8px; font-size: 18px; }
-    .modal p { margin: 0 0 14px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .modal input {
-      width: 100%;
-      padding: 11px 12px;
+      width: 100%; padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #3a3a3a;
-      background: #141414;
-      color: #fff;
-      font-size: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.3);
+      color: #fff; font-size: 14px;
       margin-bottom: 10px;
     }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 6px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
     .btn {
-      border: none;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; padding: 9px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .btn-cancel { background: #333; color: #fff; }
-    .btn-save { background: var(--green); color: #000; }
-    .tip {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-      padding: 4px 8px;
-    }
+    .btn-cancel { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn-save { background: var(--accent); color: #082f49; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand"><span class="dot"></span>MySpotify</div>
-      <button class="add-btn" id="openAddBtn">＋ 新增歌單</button>
+      <div class="brand">
+        <span class="brand-badge">♪</span>
+        <span>天天動聽 Mini</span>
+      </div>
+      <button class="add-btn" id="openAddBtn">＋ 新增歌曲</button>
     </header>
 
     <main>
-      <div class="player-wrap">
-        <div class="player-label">
-          <span>正在播放：<strong id="nowTitle">Today's Top Hits</strong></span>
-          <a id="openSpotifyLink" href="#" target="_blank" style="color:#1DB954;text-decoration:none;font-weight:600;">開啟 App ↗</a>
+      <div class="stage">
+        <div class="disc-ring" id="disc">
+          <div class="disc-center" id="discEmoji">🎧</div>
         </div>
-        <iframe id="spFrame" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div class="track-info">
+          <div class="track-title" id="nowTitle">Lofi Girl 24/7</div>
+          <div class="track-sub" id="nowSub">點擊播放開始聆聽</div>
+        </div>
+        <div class="eq" id="eq">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
       </div>
 
-      <div class="section-title">我的歌單庫</div>
-      <div class="list" id="playlistContainer"></div>
-
-      <div class="tip">
-        提示：在 Spotify 點「分享 → 複製連結」，按右上角「＋ 新增歌單」貼上即可。<br />
-        未登入 Spotify 網頁版時為 30 秒試聽，登入後可播放完整歌曲。
+      <div class="yt-box" id="ytBox">
+        <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="prevBtn">⏮</button>
+        <button class="ctrl-btn ctrl-play" id="playBtn">▶</button>
+        <button class="ctrl-btn" id="nextBtn">⏭</button>
+      </div>
+
+      <div class="section-head">
+        <span>播放清單（免登入完整播放）</span>
+        <button class="toggle-video" id="toggleVideoBtn">顯示畫面</button>
+      </div>
+      <div class="list" id="playlistEl"></div>
     </main>
   </div>
 
   <div class="modal-bg" id="addModal">
     <div class="modal">
-      <h3>新增 Spotify 歌單 / 單曲</h3>
-      <p>直接貼上 Spotify 分享連結（支援歌單、專輯、單曲或 Podcast 節目）。</p>
-      <input type="text" id="plName" placeholder="自訂名稱（例如：運動必聽、睡前放鬆）" />
-      <input type="url" id="plUrl" placeholder="https://open.spotify.com/playlist/..." />
-      <input type="text" id="plEmoji" placeholder="圖示 Emoji（可不填）" value="🎵" />
+      <h3>新增 YouTube 音樂 / 電台</h3>
+      <p>貼上任何 YouTube 影片連結，就能加進你的天天動聽清單中循環播放。</p>
+      <input type="text" id="songTitle" placeholder="歌曲名稱（例如：周杰倫 晴天）" />
+      <input type="url" id="songUrl" placeholder="https://www.youtube.com/watch?v=... 或 youtu.be/..." />
+      <input type="text" id="songEmoji" placeholder="封面 Emoji" value="🎵" />
       <div class="modal-actions">
         <button class="btn btn-cancel" id="cancelBtn">取消</button>
         <button class="btn btn-save" id="saveBtn">加入清單</button>
@@ -269,103 +370,133 @@
   </div>
 
   <script>
-    const DEFAULT_LIST = [
-      {
-        name: "Today's Top Hits",
-        emoji: "🔥",
-        type: "playlist",
-        id: "37i9dQZF1DXcBWIGoYBM5M",
-        url: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"
-      },
-      {
-        name: "Lofi Beats",
-        emoji: "☕",
-        type: "playlist",
-        id: "37i9dQZF1DWWQRwui0ExPn",
-        url: "https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn"
-      }
+    const DEFAULT_SONGS = [
+      { title: "Lofi Girl 放鬆電台", sub: "YouTube · 24/7 輕音樂", emoji: "☕", ytId: "jfKfPfyJRdk" },
+      { title: "夜晚咖啡廳 Jazz", sub: "YouTube · 爵士鋼琴", emoji: "🌙", ytId: "Dx5qFachd3A" },
+      { title: "雨聲 + 鋼琴助眠", sub: "YouTube · 環境白噪音", emoji: "🌧️", ytId: "lTRiuFIWV54" }
     ];
 
-    let list = JSON.parse(localStorage.getItem("myspotify_list") || "null") || DEFAULT_LIST;
-    let activeIdx = 0;
+    let songs = JSON.parse(localStorage.getItem("ttpod_songs") || "null") || DEFAULT_SONGS;
+    let currentIdx = 0;
+    let isPlaying = false;
+    let showVideo = false;
 
-    const spFrame = document.getElementById("spFrame");
+    const disc = document.getElementById("disc");
+    const discEmoji = document.getElementById("discEmoji");
+    const eq = document.getElementById("eq");
     const nowTitle = document.getElementById("nowTitle");
-    const openSpotifyLink = document.getElementById("openSpotifyLink");
-    const container = document.getElementById("playlistContainer");
+    const nowSub = document.getElementById("nowSub");
+    const playBtn = document.getElementById("playBtn");
+    const ytBox = document.getElementById("ytBox");
+    const ytFrame = document.getElementById("ytFrame");
+    const toggleVideoBtn = document.getElementById("toggleVideoBtn");
+    const playlistEl = document.getElementById("playlistEl");
     const addModal = document.getElementById("addModal");
 
-    function parseSpotifyUrl(url) {
-      const m = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
-      if (!m) return null;
-      return { type: m[1], id: m[2] };
+    function extractYouTubeId(url) {
+      const m = url.match(/(?:v=|youtu\.be\/|embed\/|live\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
     }
 
-    function typeLabel(t) {
-      return { playlist: "歌單", album: "專輯", track: "單曲", episode: "Podcast 單集", show: "Podcast 節目" }[t] || "音訊";
+    function updateVisual() {
+      disc.classList.toggle("playing", isPlaying);
+      eq.classList.toggle("playing", isPlaying);
+      playBtn.textContent = isPlaying ? "⏸" : "▶";
+      const s = songs[currentIdx];
+      if (s) {
+        nowTitle.textContent = s.title;
+        nowSub.textContent = isPlaying ? "正在播放 · " + s.sub : "已暫停 · " + s.sub;
+        discEmoji.textContent = s.emoji || "🎧";
+      }
     }
 
-    function loadTrack(idx) {
-      if (!list[idx]) return;
-      activeIdx = idx;
-      const item = list[idx];
-      nowTitle.textContent = item.name;
-      openSpotifyLink.href = item.url || `https://open.spotify.com/${item.type}/${item.id}`;
-      spFrame.src = `https://open.spotify.com/embed/${item.type}/${item.id}?utm_source=generator&theme=0`;
-      render();
+    function playSong(idx, autoStart = true) {
+      if (!songs[idx]) return;
+      currentIdx = idx;
+      const s = songs[idx];
+      if (autoStart) {
+        ytFrame.src = `https://www.youtube.com/embed/${s.ytId}?autoplay=1&playsinline=1&rel=0`;
+        isPlaying = true;
+      }
+      updateVisual();
+      renderList();
     }
 
-    function render() {
-      container.innerHTML = "";
-      list.forEach((item, idx) => {
+    function togglePlay() {
+      if (isPlaying) {
+        ytFrame.src = "about:blank";
+        isPlaying = false;
+        updateVisual();
+      } else {
+        playSong(currentIdx, true);
+      }
+    }
+
+    function renderList() {
+      playlistEl.innerHTML = "";
+      songs.forEach((s, idx) => {
         const el = document.createElement("div");
-        el.className = "item" + (idx === activeIdx ? " active" : "");
+        el.className = "item" + (idx === currentIdx ? " active" : "");
         el.innerHTML = `
           <div class="item-left">
-            <div class="item-ico">${item.emoji || "🎵"}</div>
+            <div class="item-ico">${s.emoji || "🎵"}</div>
             <div style="min-width:0;">
-              <div class="item-title">${item.name}</div>
-              <div class="item-type">${typeLabel(item.type)}</div>
+              <div class="item-title">${s.title}</div>
+              <div class="item-type">${s.sub}</div>
             </div>
           </div>
           <button class="del-btn" title="刪除">✕</button>
         `;
-        el.onclick = () => loadTrack(idx);
+        el.onclick = () => playSong(idx, true);
         el.querySelector(".del-btn").onclick = (e) => {
           e.stopPropagation();
-          if (list.length <= 1) return;
-          list.splice(idx, 1);
-          localStorage.setItem("myspotify_list", JSON.stringify(list));
-          if (activeIdx >= list.length) activeIdx = 0;
-          loadTrack(activeIdx);
+          if (songs.length <= 1) return;
+          songs.splice(idx, 1);
+          localStorage.setItem("ttpod_songs", JSON.stringify(songs));
+          if (currentIdx >= songs.length) currentIdx = 0;
+          playSong(currentIdx, isPlaying);
         };
-        container.appendChild(el);
+        playlistEl.appendChild(el);
       });
     }
 
-    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
-    document.getElementById("cancelBtn").onclick = () => addModal.classList.remove("open");
-
-    document.getElementById("saveBtn").onclick = () => {
-      const name = document.getElementById("plName").value.trim() || "未命名歌單";
-      const url = document.getElementById("plUrl").value.trim();
-      const emoji = document.getElementById("plEmoji").value.trim() || "🎵";
-      const parsed = parseSpotifyUrl(url);
-
-      if (!parsed) {
-        alert("請貼上正確的 Spotify 分享連結（開頭需為 https://open.spotify.com/...）");
-        return;
-      }
-
-      list.push({ name, emoji, type: parsed.type, id: parsed.id, url });
-      localStorage.setItem("myspotify_list", JSON.stringify(list));
-      document.getElementById("plName").value = "";
-      document.getElementById("plUrl").value = "";
-      addModal.classList.remove("open");
-      loadTrack(list.length - 1);
+    playBtn.onclick = togglePlay;
+    document.getElementById("prevBtn").onclick = () => {
+      const next = (currentIdx - 1 + songs.length) % songs.length;
+      playSong(next, true);
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      const next = (currentIdx + 1) % songs.length;
+      playSong(next, true);
     };
 
-    loadTrack(0);
+    toggleVideoBtn.onclick = () => {
+      showVideo = !showVideo;
+      ytBox.classList.toggle("show", showVideo);
+      toggleVideoBtn.textContent = showVideo ? "隱藏畫面" : "顯示畫面";
+    };
+
+    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
+    document.getElementById("cancelBtn").onclick = () => addModal.classList.remove("open");
+    document.getElementById("saveBtn").onclick = () => {
+      const title = document.getElementById("songTitle").value.trim() || "未命名歌曲";
+      const url = document.getElementById("songUrl").value.trim();
+      const emoji = document.getElementById("songEmoji").value.trim() || "🎵";
+      const ytId = extractYouTubeId(url);
+      if (!ytId) {
+        alert("請貼上正確的 YouTube 網址！");
+        return;
+      }
+      songs.push({ title, sub: "YouTube · 自訂歌曲", emoji, ytId });
+      localStorage.setItem("ttpod_songs", JSON.stringify(songs));
+      document.getElementById("songTitle").value = "";
+      document.getElementById("songUrl").value = "";
+      addModal.classList.remove("open");
+      playSong(songs.length - 1, true);
+    };
+
+    updateVisual();
+    renderList();
   </script>
 </body>
 </html>
