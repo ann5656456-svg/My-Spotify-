@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TTPod" />
-  <title>天天動聽 Mini (省心電台版)</title>
+  <title>天天動聽 Mini (穩定電台版)</title>
   <style>
     :root {
       --bg1: #0b1021;
@@ -159,13 +159,13 @@
         <button class="ctrl-btn" id="nextBtn">⏭</button>
       </div>
 
-      <div class="section-head">24 小時免費電台（免登入 · 無影片框）</div>
+      <div class="section-head">24 小時穩定電台（自動換線 · 無影片框）</div>
       <div class="list" id="playlistEl"></div>
     </main>
   </div>
 
   <input type="file" id="fileInput" accept="audio/*" multiple hidden />
-  <audio id="audio" preload="none"></audio>
+  <audio id="audio" playsinline></audio>
 
   <script>
     const DEFAULT_RADIOS = [
@@ -173,36 +173,57 @@
         title: "Groove Salad",
         sub: "放鬆電子 · 環境音樂",
         emoji: "☕",
-        url: "https://ice1.somafm.com/groovesalad-128-mp3"
+        urls: [
+          "https://ice2.somafm.com/groovesalad-128-mp3",
+          "https://ice4.somafm.com/groovesalad-128-mp3",
+          "https://ice6.somafm.com/groovesalad-128-mp3"
+        ]
       },
       {
         title: "Drone Zone",
         sub: "極致助眠 · 療癒氛圍",
         emoji: "🌙",
-        url: "https://ice1.somafm.com/dronezone-128-mp3"
+        urls: [
+          "https://ice2.somafm.com/dronezone-128-mp3",
+          "https://ice4.somafm.com/dronezone-128-mp3",
+          "https://ice6.somafm.com/dronezone-128-mp3"
+        ]
       },
       {
         title: "Lush",
         sub: "慵懶女聲 · 溫柔節奏",
         emoji: "🍃",
-        url: "https://ice1.somafm.com/lush-128-mp3"
+        urls: [
+          "https://ice2.somafm.com/lush-128-mp3",
+          "https://ice4.somafm.com/lush-128-mp3",
+          "https://ice6.somafm.com/lush-128-mp3"
+        ]
       },
       {
         title: "Deep Space One",
         sub: "宇宙漂浮 · 專注放空",
         emoji: "🌌",
-        url: "https://ice1.somafm.com/deepspaceone-128-mp3"
+        urls: [
+          "https://ice2.somafm.com/deepspaceone-128-mp3",
+          "https://ice4.somafm.com/deepspaceone-128-mp3",
+          "https://ice6.somafm.com/deepspaceone-128-mp3"
+        ]
       },
       {
         title: "Fluid",
         sub: "純音樂 · 器樂 Hip-Hop / Lofi",
         emoji: "🎧",
-        url: "https://ice1.somafm.com/fluid-128-mp3"
+        urls: [
+          "https://ice2.somafm.com/fluid-128-mp3",
+          "https://ice4.somafm.com/fluid-128-mp3",
+          "https://ice6.somafm.com/fluid-128-mp3"
+        ]
       }
     ];
 
     let tracks = [...DEFAULT_RADIOS];
     let currentIdx = 0;
+    let urlTryIdx = 0;
     let isPlaying = false;
 
     const audio = document.getElementById("audio");
@@ -227,19 +248,35 @@
       }
     }
 
-    function playTrack(idx) {
+    function playTrack(idx, tryIdx = 0) {
       if (!tracks[idx]) return;
       currentIdx = idx;
-      audio.src = tracks[idx].url;
-      updateVisual("載入中...");
+      urlTryIdx = tryIdx;
+      const t = tracks[idx];
+      const urlList = t.urls || [t.url];
+      const targetUrl = urlList[tryIdx];
+      if (!targetUrl) {
+        isPlaying = false;
+        updateVisual("所有備用節點都暫時連不上，請稍後再試或改播 MP3");
+        renderList();
+        return;
+      }
+
+      audio.src = targetUrl;
+      updateVisual(tryIdx === 0 ? "連線中..." : `切換備用線路 (${tryIdx + 1}/${urlList.length})...`);
+      audio.load();
       audio.play().then(() => {
         isPlaying = true;
         updateVisual();
         renderList();
       }).catch(() => {
-        isPlaying = false;
-        updateVisual("播放失敗，請再按一次或換下一台");
-        renderList();
+        if (tryIdx + 1 < urlList.length) {
+          playTrack(idx, tryIdx + 1);
+        } else {
+          isPlaying = false;
+          updateVisual("連線失敗，請再按一次播放鍵");
+          renderList();
+        }
       });
     }
 
@@ -257,7 +294,7 @@
             </div>
           </div>
         `;
-        el.onclick = () => playTrack(idx);
+        el.onclick = () => playTrack(idx, 0);
         playlistEl.appendChild(el);
       });
     }
@@ -268,22 +305,15 @@
         isPlaying = false;
         updateVisual();
       } else {
-        if (!audio.src || audio.src === window.location.href) {
-          playTrack(currentIdx);
-        } else {
-          audio.play().then(() => {
-            isPlaying = true;
-            updateVisual();
-          }).catch(() => playTrack(currentIdx));
-        }
+        playTrack(currentIdx, 0);
       }
     };
 
     document.getElementById("prevBtn").onclick = () => {
-      playTrack((currentIdx - 1 + tracks.length) % tracks.length);
+      playTrack((currentIdx - 1 + tracks.length) % tracks.length, 0);
     };
     document.getElementById("nextBtn").onclick = () => {
-      playTrack((currentIdx + 1) % tracks.length);
+      playTrack((currentIdx + 1) % tracks.length, 0);
     };
 
     document.getElementById("pickFileBtn").onclick = () => fileInput.click();
@@ -294,11 +324,11 @@
           title: file.name.replace(/\.[^.]+$/, ""),
           sub: "手機本地 MP3",
           emoji: "🎶",
-          url: URL.createObjectURL(file)
+          urls: [URL.createObjectURL(file)]
         });
       });
       renderList();
-      if (files.length) playTrack(tracks.length - files.length);
+      if (files.length) playTrack(tracks.length - files.length, 0);
       fileInput.value = "";
     };
 
